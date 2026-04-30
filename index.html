@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS | CCTV Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --apple-blue: #0071e3;
+            --apple-bg: #f5f5f7;
+            --admin-purple: #af52de;
+            --apple-red: #ff3b30;
+            --apple-green: #34c759;
+            --glass: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            background: var(--apple-bg);
+            color: #1d1d1f;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 40px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .brand { font-size: 24px; font-weight: 700; color: var(--apple-blue); letter-spacing: -1px; }
+
+        .user-menu-container { position: relative; }
+        .user-welcome {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 6px 16px;
+            border-radius: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .logout-dropdown {
+            position: absolute; right: 0; top: 45px;
+            background: white; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 8px; display: none; min-width: 150px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logout-dropdown a {
+            display: block; padding: 10px; color: var(--apple-red);
+            text-decoration: none; font-size: 14px; border-radius: 8px;
+        }
+
+        .container { max-width: 1000px; margin: 50px auto; padding: 0 20px; }
+        .header { margin-bottom: 40px; }
+        .header h1 { font-size: 38px; font-weight: 700; }
+        
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        
+        .card {
+            background: white; padding: 30px; border-radius: 24px;
+            text-decoration: none; color: inherit;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .card i { font-size: 32px; color: var(--apple-blue); }
+        
+        .card.admin-only-card i { color: var(--admin-purple); }
+        .admin-only-card { display: none; } 
+
+        #role-dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="brand">TTS</div>
+        <div class="user-menu-container">
+            <div class="user-welcome" onclick="toggleDropdown()">
+                <div id="role-dot"></div>
+                <div style="font-size:14px; font-weight:500;">
+                    <span id="user-display-name">Loading...</span>
+                </div>
+                <i class="fas fa-chevron-down" style="font-size: 10px; color: #86868b;"></i>
+            </div>
+            <div id="logoutMenu" class="logout-dropdown">
+                <a href="javascript:void(0)" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header">
+            <h1 id="welcome-msg">ระบบ TTS</h1>
+            <p style="color: #86868b;">เลือกเมนูเพื่อดำเนินการจัดการระบบ CCTV</p>
+        </div>
+
+        <div class="menu-grid">
+            <a href="repair.html" class="card">
+                <i class="fas fa-tools"></i>
+                <div>
+                    <h3>แจ้งซ่อมระบบ</h3>
+                    <p>ส่งเรื่องแจ้งซ่อมและติดตามงาน</p>
+                </div>
+            </a>
+
+            <a href="borrow.html" class="card">
+                <i class="fas fa-exchange-alt"></i>
+                <div>
+                    <h3>ยืมสินค้า</h3>
+                    <p>บันทึกการเบิกอุปกรณ์สำรอง</p>
+                </div>
+            </a>
+
+            <a href="claim.html" class="card">
+                <i class="fas fa-shipping-fast"></i>
+                <div>
+                    <h3>เคลมสินค้า</h3>
+                    <p>ติดตามสถานะการส่งเคลมอุปกรณ์</p>
+                </div>
+            </a>
+
+            <a href="stock.html" class="card">
+                <i class="fas fa-warehouse"></i>
+                <div>
+                    <h3>ดูคลังสินค้า</h3>
+                    <p>ตรวจสอบจำนวนอุปกรณ์คงคลัง</p>
+                </div>
+            </a>
+
+            <a href="admin-repair.html" class="card admin-only-card">
+                <i class="fas fa-chart-pie"></i>
+                <div>
+                    <h3>จัดการงานซ่อม</h3>
+                    <p>ดูรายการทั้งหมดและเปลี่ยนสถานะ</p>
+                </div>
+            </a>
+
+            <a href="admin-index.html" class="card admin-only-card">
+                <i class="fas fa-user-lock"></i>
+                <div>
+                    <h3>หน้าหลักแอดมิน</h3>
+                    <p>ดูภาพรวมสถิติ Dashboard</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // 1. ดึงข้อมูลจาก LocalStorage
+            const userName = localStorage.getItem('currentUser');
+            const userRole = localStorage.getItem('role');
+
+            // 2. ตรวจสอบการเข้าสู่ระบบ
+            if (!userName) {
+                alert("กรุณาเข้าสู่ระบบก่อนใช้งาน");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // 3. แสดงชื่อและจัดการสิทธิ์การมองเห็น
+            document.getElementById('user-display-name').innerText = userName;
+            renderDashboard(userName, userRole);
+        }
+
+        function renderDashboard(name, role) {
+            const adminOnlyCards = document.querySelectorAll('.admin-only-card');
+            const dot = document.getElementById('role-dot');
+            const welcome = document.getElementById('welcome-msg');
+
+            if (role === 'admin') {
+                // ถ้าเป็น Admin แสดงทุกเมนู
+                adminOnlyCards.forEach(card => card.style.display = 'flex');
+                dot.style.background = '#af52de'; // สีม่วง Admin
+                welcome.innerText = "แผงควบคุมแอดมิน";
+            } else {
+                // ถ้าเป็น User ทั่วไป
+                adminOnlyCards.forEach(card => card.style.display = 'none');
+                dot.style.background = '#34c759'; // สีเขียว User
+                welcome.innerText = "สวัสดี, " + name;
+            }
+        }
+
+        function toggleDropdown() {
+            const menu = document.getElementById('logoutMenu');
+            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function handleLogout() {
+            if(confirm("ออกจากระบบใช่หรือไม่?")) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('role');
+                localStorage.removeItem('isLoggedIn');
+                window.location.href = "index.html";
+            }
+        }
+
+        // ปิดเมนูเมื่อคลิกข้างนอก
+        window.onclick = function(event) {
+            if (!event.target.closest('.user-menu-container')) {
+                document.getElementById('logoutMenu').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
